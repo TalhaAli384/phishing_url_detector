@@ -38,7 +38,19 @@ Only the domain name is sent to rdap.org and DNS. Set `LIVE_CHECKS=0` in `.env` 
 
 Each failed check adds weighted points: **0–24 Low Risk**, **25–54 Suspicious**, **55+ High Risk**. A brand name or lookalike spelling on a domain the brand doesn't own is a strong signal (35–40 points). Combined with credential bait such as login or verify, it always reaches High Risk.
 
-## Run it
+## Quick start (anyone, any computer)
+
+You only need **Docker Desktop** (free, for Windows, Mac or Linux).
+
+```bash
+git clone https://github.com/TalhaAli384/phishing_url_detector.git
+cd phishing_url_detector
+docker compose up --build
+```
+
+Then open **http://localhost:3050**. This starts the app and a MySQL database together. Stop it with `Ctrl+C`; your scans are kept for next time.
+
+## Run it for development
 
 ```bash
 python3 -m venv .venv-mac          # on Windows: python -m venv .venv

@@ -1,4 +1,7 @@
-# Local MySQL for PhishGuard:  docker compose up -d
+# Run PhishGuard with one command:   docker compose up --build
+# then open http://localhost:3050
+#
+# Only the database (for local development with `python app.py`):   docker compose up -d mysql
 services:
   mysql:
     image: mysql:8.4
@@ -7,8 +10,8 @@ services:
     environment:
       MYSQL_DATABASE: ${DB_NAME:-phishing_detector}
       MYSQL_USER: ${DB_USER:-phishguard}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-phishguard-local}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-phishguard-local}
     ports:
       - "${DB_PORT:-3350}:3306"
     volumes:
@@ -18,7 +21,20 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 30
+
+  app:
+    build: .
+    container_name: phishguard-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://${DB_USER:-phishguard}:${DB_PASSWORD:-phishguard-local}@mysql:3306/${DB_NAME:-phishing_detector}
+      LIVE_CHECKS: ${LIVE_CHECKS:-1}
+    ports:
+      - "${APP_PORT:-3050}:8080"
 
 volumes:
   phishguard-mysql-data:
