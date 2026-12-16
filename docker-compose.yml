@@ -1,4 +1,4 @@
-# Run PhishGuard with one command:   docker compose up --build
+# Run ThreatLens with one command:   docker compose up --build
 # then open http://localhost:3050
 #
 # Only the database (for local development with `python app.py`):   docker compose up -d mysql

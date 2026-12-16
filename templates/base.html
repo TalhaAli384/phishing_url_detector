@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PhishGuard checks links for phishing warning signs without ever opening them.">
-  <title>{% block title %}Scanner{% endblock %} · PhishGuard</title>
-  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <meta name="description" content="ThreatLens: cybersecurity intelligence that checks links for phishing in real time, without ever opening them.">
+  <title>{% block title %}Scanner{% endblock %} · ThreatLens</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo-3d.svg') }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -19,8 +19,8 @@
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="{{ url_for('pages.scanner') }}">
-        <span class="brand-mark"><svg><use href="#i-shield"/></svg></span>
-        <span class="brand-text">PhishGuard</span>
+        <img class="brand-logo" src="{{ url_for('static', filename='img/logo-3d.svg') }}" alt="" width="42" height="42">
+        <span class="brand-name"><strong>ThreatLens</strong><small>Cybersecurity Intelligence</small></span>
       </a>
 
       <p class="side-label">Workspace</p>
@@ -60,7 +60,7 @@
       <header class="topbar">
         <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
         <div>
-          <p class="eyebrow">{% block eyebrow %}PhishGuard{% endblock %}</p>
+          <p class="eyebrow">{% block eyebrow %}ThreatLens{% endblock %}</p>
           <h1>{% block heading %}{% endblock %}</h1>
         </div>
         <div class="topbar-right">
@@ -73,7 +73,7 @@
       </main>
 
       <footer class="footer">
-        <span>PhishGuard · Information Security Lab Project</span>
+        <span>ThreatLens · Cybersecurity Intelligence · Information Security Lab Project</span>
         <span>Scanned pages are never opened.</span>
       </footer>
     </div>

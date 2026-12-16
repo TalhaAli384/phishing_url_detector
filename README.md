@@ -1,6 +1,10 @@
-# PhishGuard: Phishing URL Detector
+<p align="center"><img src="static/img/logo-3d.svg" width="110" alt="ThreatLens logo"></p>
 
-PhishGuard is a web application that checks links for phishing warning signs. It runs 24 security checks on a URL and gives it a risk score from 0 to 100. These include **real-time threat intelligence**: live phishing blocklists (more than 150,000 known phishing sites), domain age from RDAP, and DNS. It also explains every check in plain language. The scanned page itself is **never opened**, so scanning a malicious link is safe.
+# ThreatLens: Cybersecurity Intelligence
+
+*Real-time phishing URL detector*
+
+ThreatLens is a web application that checks links for phishing warning signs. It runs 24 security checks on a URL and gives it a risk score from 0 to 100. These include **real-time threat intelligence**: live phishing blocklists (more than 150,000 known phishing sites), domain age from RDAP, and DNS. It also explains every check in plain language. The scanned page itself is **never opened**, so scanning a malicious link is safe.
 
 *Information Security Lab Project*
 

@@ -1,4 +1,4 @@
-"""PhishGuard: a phishing URL detection web application."""
+"""ThreatLens (Cybersecurity Intelligence): a real-time phishing URL detection web application."""
 
 from dotenv import load_dotenv
 
@@ -11,7 +11,7 @@ from .analyzer import analyze_url  # noqa: E402
 
 CHECK_COUNT = len(analyze_url("example.com")["checks"]) + 3  # + live: feeds, domain age, DNS
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 
 def create_app(test_config: dict | None = None) -> Flask:

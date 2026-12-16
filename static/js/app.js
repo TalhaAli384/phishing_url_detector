@@ -1,4 +1,4 @@
-/* PhishGuard — shared UI helpers */
+/* ThreatLens — shared UI helpers */
 const PG = (() => {
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -39,7 +39,7 @@ const PG = (() => {
     try {
       response = await fetch(path, opts);
     } catch {
-      throw new Error("Cannot reach the server. Is PhishGuard running?");
+      throw new Error("Cannot reach the server. Is ThreatLens running?");
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);

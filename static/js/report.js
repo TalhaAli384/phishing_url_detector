@@ -115,7 +115,7 @@ function renderReport(root, result) {
   // copy report
   q("copy").onclick = async () => {
     const lines = [
-      `PhishGuard report`,
+      `ThreatLens report`,
       `URL: ${result.url}`,
       `Result: ${result.risk_level} (${result.risk_score}/100)`,
       result.verdict || "",

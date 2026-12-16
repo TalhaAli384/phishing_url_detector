@@ -83,7 +83,7 @@ def client():
 def test_pages_render(client, path):
     resp = client.get(path)
     assert resp.status_code == 200
-    assert b"PhishGuard" in resp.data
+    assert b"ThreatLens" in resp.data
 
 
 def test_404_page(client):

@@ -1,4 +1,4 @@
-# Production image for PhishGuard (used by Railway and any Docker host)
+# Production image for ThreatLens (used by Railway and any Docker host)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

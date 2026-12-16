@@ -28,7 +28,7 @@ log = logging.getLogger("phishguard.intel")
 
 ENABLED = os.getenv("LIVE_CHECKS", "1") != "0"
 CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instance", "feeds")
-USER_AGENT = "PhishGuard/2.1 (educational phishing URL scanner)"
+USER_AGENT = "ThreatLens/2.2 (educational phishing URL scanner)"
 LOOKUP_TIMEOUT = float(os.getenv("LIVE_TIMEOUT", "6"))
 
 FEEDS = {

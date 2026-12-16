@@ -5,14 +5,16 @@
 {% block content %}
 <section class="hero reveal">
   <div class="hero-copy">
+    <p class="hero-tag">Cybersecurity Intelligence</p>
     <h2>Check a link before you click it.</h2>
-    <p class="lead">PhishGuard runs {{ check_count }} security checks on any web address, including real-time lookups against live phishing blocklists and domain registration records. It explains every warning sign it finds, and suspicious pages are never opened.</p>
+    <p class="lead">ThreatLens runs {{ check_count }} security checks on any web address, including real-time lookups against live phishing blocklists and domain registration records. It explains every warning sign it finds, and suspicious pages are never opened.</p>
     <div class="hero-points">
       <span><svg><use href="#i-lock"/></svg> Never visits the link</span>
       <span><svg><use href="#i-bolt"/></svg> Live threat intelligence</span>
       <span><svg><use href="#i-eye"/></svg> Explains every flag</span>
     </div>
   </div>
+  <img class="hero-logo" src="{{ url_for('static', filename='img/logo-3d.svg') }}" alt="ThreatLens" width="150" height="150">
 </section>
 
 <section class="card scan-card reveal" id="scan-card">
