@@ -9,15 +9,16 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import ssl
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 # A connection URL (mysql://user:pass@host:port/db), as Railway and most hosts provide.
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("MYSQL_URL") or ""
 
-ENGINE = os.getenv("DB_ENGINE", "mysql" if DATABASE_URL.startswith("mysql") else "sqlite").strip().lower()
+ENGINE = (os.getenv("DB_ENGINE") or ("mysql" if DATABASE_URL.startswith("mysql") else "sqlite")).strip().lower()
 SQLITE_PATH = os.getenv(
     "SQLITE_PATH",
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instance", "phishguard.db"),
@@ -30,8 +31,10 @@ if ENGINE == "mysql":
 else:
     DBError = sqlite3.Error
 
+_url_query = {}
 if DATABASE_URL.startswith("mysql"):
     _u = urlparse(DATABASE_URL)
+    _url_query = {k.lower(): v[0].lower() for k, v in parse_qs(_u.query).items()}
     MYSQL_CONFIG = {
         "host": _u.hostname or "localhost",
         "user": unquote(_u.username or "root"),
@@ -51,6 +54,31 @@ else:
 LEVEL_ORDER = ("Low Risk", "Suspicious", "High Risk")
 
 
+def _mysql_tls():
+    """TLS for hosted MySQL (TiDB Cloud, Aiven, PlanetScale…). Off for a local server.
+
+    DB_SSL=true (or ?ssl-mode=REQUIRED / ?ssl=true in the URL) turns it on.
+    DB_SSL_CA may hold a CA file path or the PEM text; otherwise the system CAs are used.
+    DB_SSL_VERIFY=false keeps encryption but skips certificate checks.
+    """
+    wanted = os.getenv("DB_SSL", "").lower() in ("1", "true", "yes", "required") or \
+        _url_query.get("ssl-mode") in ("required", "verify_ca", "verify_identity") or \
+        _url_query.get("ssl") in ("true", "1", "required")
+    if not wanted:
+        return None
+    ca = os.getenv("DB_SSL_CA", "").strip()
+    if ca.startswith("-----BEGIN"):
+        ctx = ssl.create_default_context(cadata=ca)
+    elif ca:
+        ctx = ssl.create_default_context(cafile=ca)
+    else:
+        ctx = ssl.create_default_context()
+    if os.getenv("DB_SSL_VERIFY", "true").lower() in ("0", "false", "no"):
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -58,7 +86,7 @@ def _now() -> str:
 @contextmanager
 def connection():
     if ENGINE == "mysql":
-        conn = pymysql.connect(**MYSQL_CONFIG, charset="utf8mb4", connect_timeout=5)
+        conn = pymysql.connect(**MYSQL_CONFIG, charset="utf8mb4", connect_timeout=10, ssl=_mysql_tls())
     else:
         os.makedirs(os.path.dirname(SQLITE_PATH), exist_ok=True)
         conn = sqlite3.connect(SQLITE_PATH)
@@ -164,7 +192,7 @@ def list_scans(page: int = 1, per_page: int = 10, search: str = "", level: str =
     offset = (page - 1) * per_page
     rows = query(
         f"SELECT id, url, domain, risk_score, risk_level, scanned_at FROM scans{clause} "
-        f"ORDER BY id DESC LIMIT {int(per_page)} OFFSET {int(offset)}",
+        f"ORDER BY scanned_at DESC, id DESC LIMIT {int(per_page)} OFFSET {int(offset)}",
         tuple(params),
     )
     return {
@@ -177,7 +205,7 @@ def list_scans(page: int = 1, per_page: int = 10, search: str = "", level: str =
 
 
 def all_scans() -> list[dict]:
-    rows = query("SELECT id, url, domain, risk_score, risk_level, reasons, scanned_at FROM scans ORDER BY id DESC")
+    rows = query("SELECT id, url, domain, risk_score, risk_level, reasons, scanned_at FROM scans ORDER BY scanned_at DESC, id DESC")
     return [_clean(r) for r in rows]
 
 
@@ -236,7 +264,7 @@ def stats(days: int = 14) -> dict:
     )
 
     check_counts: dict[str, dict] = {}
-    for r in query("SELECT details FROM scans WHERE details IS NOT NULL ORDER BY id DESC LIMIT 500"):
+    for r in query("SELECT details FROM scans WHERE details IS NOT NULL ORDER BY scanned_at DESC LIMIT 500"):
         for c in json.loads(r["details"]).get("checks", []):
             if not c["passed"]:
                 entry = check_counts.setdefault(c["id"], {"title": c["title"], "category": c["category"], "n": 0})

@@ -80,6 +80,17 @@ docker exec -it phishguard-mysql sh -c 'mysql -uphishguard -p"$MYSQL_PASSWORD" p
 **Windows / your own MySQL server:** set `DB_HOST`, `DB_PORT=3306`, `DB_USER` and `DB_PASSWORD` to your server's values. Your previous Windows settings are saved in `.env.windows.backup`.
 **No MySQL at all:** set `DB_ENGINE=sqlite` and scans go to `instance/phishguard.db` with no setup.
 
+## Deploy for free (Render + TiDB Cloud)
+
+1. **Database:** create a free *TiDB Cloud Starter* cluster at tidbcloud.com. It is MySQL-compatible and free up to 5 GB. Click **Connect**, create a password, create a database called `phishing_detector`, and copy the connection string. It looks like
+   `mysql://USER:PASSWORD@gateway01.<region>.prod.aws.tidbcloud.com:4000/phishing_detector`
+2. **App:** at render.com choose **New → Blueprint**, connect this GitHub repo, and paste the connection string as `DATABASE_URL`. Render builds the `Dockerfile` and gives you a public `https://….onrender.com` address.
+3. The `scans` table is created automatically on first start.
+
+Free-plan notes: the Render app sleeps after 15 minutes without visitors, and the first visit afterwards takes about a minute to wake it. The threat feeds download again each time it starts.
+
+Any MySQL host works: set `DATABASE_URL` (or `MYSQL_URL`), plus `DB_SSL=true` for hosted databases. `DB_SSL_CA` can hold a CA certificate if the provider uses its own (e.g. Aiven).
+
 ## REST API
 
 | Method | Endpoint | Body / query |
@@ -109,7 +120,9 @@ python -m pytest
 ```
 app.py                 # dev server entry (port 3050)
 wsgi.py                # production entry: gunicorn wsgi:app
-docker-compose.yml     # MySQL 8.4 database
+docker-compose.yml     # local MySQL 8.4 database
+Dockerfile             # production image (gunicorn)
+render.yaml            # Render free deployment blueprint
 phishguard/
   __init__.py          # app factory, security headers, error handlers
   analyzer.py          # the detection engine (rule checks + scoring)
