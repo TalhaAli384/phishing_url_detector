@@ -17,7 +17,7 @@
     </div>
     <span class="spacer"></span>
     <a class="btn ghost sm" href="{{ url_for('api.history_export') }}" download><svg><use href="#i-download"/></svg>Export CSV</a>
-    <button class="btn ghost sm danger-text" type="button" id="clear-all"><svg><use href="#i-trash"/></svg>Clear all</button>
+    {% if not public_mode %}<button class="btn ghost sm danger-text" type="button" id="clear-all"><svg><use href="#i-trash"/></svg>Clear all</button>{% endif %}
   </div>
 
   <div class="table-wrap">

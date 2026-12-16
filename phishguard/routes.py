@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 from datetime import datetime
 
 from flask import Blueprint, Response, jsonify, render_template, request, stream_with_context
@@ -11,6 +12,14 @@ pages = Blueprint("pages", __name__)
 api = Blueprint("api", __name__)
 
 MAX_BULK = 50
+# Public demo mode: visitors can scan but not delete history.
+PUBLIC_MODE = os.getenv("PUBLIC_MODE", "0") == "1"
+
+
+def _deny_in_public_mode():
+    if PUBLIC_MODE:
+        return jsonify({"error": "Deleting scans is disabled in this public demo."}), 403
+    return None
 
 
 # ---------------------------------------------------------------- pages
@@ -129,6 +138,8 @@ def history_item(scan_id):
 
 @api.delete("/history/<int:scan_id>")
 def history_delete(scan_id):
+    if (denied := _deny_in_public_mode()):
+        return denied
     if not db.delete_scan(scan_id):
         return jsonify({"error": "Scan not found."}), 404
     events.publish("deleted", {"id": scan_id})
@@ -137,6 +148,8 @@ def history_delete(scan_id):
 
 @api.delete("/history")
 def history_clear():
+    if (denied := _deny_in_public_mode()):
+        return denied
     db.clear_scans()
     events.publish("cleared", {})
     return jsonify({"cleared": True})

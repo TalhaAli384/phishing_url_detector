@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
-<body>
+<body{% if public_mode %} data-public="1"{% endif %}>
 
   {% include "_icons.html" %}
 

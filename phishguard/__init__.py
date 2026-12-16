@@ -27,7 +27,10 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.context_processor
     def inject_globals():
-        return {"app_version": __version__, "db_engine": db.ENGINE, "check_count": CHECK_COUNT}
+        from .routes import PUBLIC_MODE
+
+        return {"app_version": __version__, "db_engine": db.ENGINE, "check_count": CHECK_COUNT,
+                "public_mode": PUBLIC_MODE}
 
     @app.after_request
     def security_headers(response):

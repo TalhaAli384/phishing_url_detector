@@ -212,3 +212,14 @@ def test_intel_and_stream_endpoints(client):
     first = next(resp.response)
     assert b"retry" in (first if isinstance(first, bytes) else first.encode())
     resp.close()
+
+
+def test_public_mode_blocks_deletes(client, monkeypatch):
+    from phishguard import routes
+    monkeypatch.setattr(routes, "PUBLIC_MODE", True)
+    sid = client.post("/api/scan", json={"url": "github.com"}).get_json()["id"]
+    assert client.delete(f"/api/history/{sid}").status_code == 403
+    assert client.delete("/api/history").status_code == 403
+    assert client.get("/api/history").get_json()["total"] == 1
+    page = client.get("/history").data
+    assert b'data-public="1"' in page and b'id="clear-all"' not in page

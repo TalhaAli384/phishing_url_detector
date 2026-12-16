@@ -163,7 +163,7 @@ const PG = (() => {
 
   /* Real-time updates: one Server-Sent Events connection per page.
      Server events are re-dispatched as DOM events: pg:scan, pg:deleted, pg:cleared, pg:intel. */
-  const live = { intel: null, connected: false };
+  const live = { intel: null, connected: false, polling: false };
   function initLive() {
     if (!("EventSource" in window)) return;
     const pill = $("#status-pill");
@@ -179,14 +179,50 @@ const PG = (() => {
         : "Reconnecting…";
       if (sideText && total) sideText.textContent = `${total.toLocaleString()} known phishing sites`;
     };
-    source.onopen = () => { live.connected = true; render(); };
-    source.onerror = () => { live.connected = false; render(); };
-    ["scan", "deleted", "cleared", "intel"].forEach((name) => source.addEventListener(name, (e) => {
-      const data = JSON.parse(e.data);
+    const emit = (name, data) => {
       if (name === "intel") { live.intel = data; render(); }
       document.dispatchEvent(new CustomEvent("pg:" + name, { detail: data }));
+    };
+    let gotData = false;
+    source.onopen = () => { live.connected = true; render(); };
+    source.onerror = () => { if (!live.polling) { live.connected = false; render(); } };
+    ["scan", "deleted", "cleared", "intel"].forEach((name) => source.addEventListener(name, (e) => {
+      gotData = true;
+      emit(name, JSON.parse(e.data));
     }));
     window.addEventListener("pagehide", () => source.close());
+
+    // Some proxies and tunnels buffer event streams. The server sends an "intel" event the moment
+    // a stream opens, so if nothing arrives within 5 s, switch to polling for the same updates.
+    setTimeout(() => {
+      if (gotData) return;
+      source.close();
+      live.polling = true;
+      live.connected = true;
+      render();
+      startPolling(emit);
+    }, 5000);
+  }
+
+  function startPolling(emit) {
+    const seen = new Set();
+    let total = null, first = true, ticks = 0;
+    const poll = async () => {
+      try {
+        const data = await api("/api/history?per_page=10");
+        if (!first) {
+          data.items.filter((s) => !seen.has(s.id)).reverse().forEach((s) => emit("scan", s));
+          if (total !== null && data.total < total) emit(data.total === 0 ? "cleared" : "deleted", {});
+        }
+        data.items.forEach((s) => seen.add(s.id));
+        total = data.total;
+        if (first || ticks % 8 === 0) emit("intel", await api("/api/intel"));
+        first = false;
+        ticks++;
+      } catch { /* server unreachable: try again next tick */ }
+    };
+    poll();
+    setInterval(() => { if (!document.hidden) poll(); }, 4000);
   }
 
   document.addEventListener("DOMContentLoaded", () => {

@@ -31,7 +31,7 @@
   function row(s, i) {
     const key = levelKey(s.risk_level);
     const view = el("button", { class: "icon-btn", type: "button", "aria-label": "View report", title: "View report" }, icon("eye"));
-    const del = el("button", { class: "icon-btn del", type: "button", "aria-label": "Delete scan", title: "Delete" }, icon("trash"));
+    const del = document.body.dataset.public ? null : el("button", { class: "icon-btn del", type: "button", "aria-label": "Delete scan", title: "Delete" }, icon("trash"));
     const tr = el("tr", { "data-id": s.id, style: { animationDelay: i * 35 + "ms" } },
       el("td", { class: "url-cell", title: s.url, text: s.url }),
       el("td", {}, el("span", { class: "score-pill lvl " + key, text: s.risk_score })),
@@ -96,7 +96,7 @@
   $("#prev").addEventListener("click", () => { if (state.page > 1) { state.page--; load(); } });
   $("#next").addEventListener("click", () => { if (state.page < state.pages) { state.page++; load(); } });
 
-  $("#clear-all").addEventListener("click", async () => {
+  $("#clear-all")?.addEventListener("click", async () => {
     const ok = await confirmDialog("Clear all history?", "Every saved scan will be permanently deleted. This cannot be undone.", "Delete all");
     if (!ok) return;
     try {
